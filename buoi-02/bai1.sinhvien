@@ -1,0 +1,235 @@
+
+<?php
+$students = [
+    [
+        "name" => "Nguyen Van An",
+        "class" => "CNTT01",
+        "A11" => 8,
+        "A12" => 7,
+        "A2" => 9
+    ],
+    [
+        "name" => "Tran Thi Binh",
+        "class" => "CNTT01",
+        "A11" => 6,
+        "A12" => 7,
+        "A2" => 8
+    ],
+    [
+        "name" => "Le Van Nam",
+        "class" => "CNTT02",
+        "A11" => 5,
+        "A12" => 6,
+        "A2" => 5
+    ],
+    [
+        "name" => "Pham Thi Dung",
+        "class" => "CNTT02",
+        "A11" => 4,
+        "A12" => 5,
+        "A2" => 4
+    ],
+    [
+        "name" => "Hoang Van Bach",
+        "class" => "CNTT03",
+        "A11" => 9,
+        "A12" => 8,
+        "A2" => 9
+    ]
+];
+
+function calculateTotal($A11, $A12, $A2) {
+    return $A11 * 0.3 + $A12 * 0.3 + $A2 * 0.4;
+}
+
+function classifyStudent($total) {
+    if ($total >= 8) {
+        return "Giỏi";
+    } elseif ($total >= 6.5) {
+        return "Khá";
+    } elseif ($total >= 5) {
+        return "Trung bình";
+    } else {
+        return "Chưa đạt";
+    }
+}
+
+$message = "";
+$formStudent = null;
+
+if ($_SERVER["REQUEST_METHOD"] == "POST") {
+
+    $name = trim($_POST["name"] ?? "");
+    $class = trim($_POST["class"] ?? "");
+    $A11 = $_POST["A11"] ?? "";
+    $A12 = $_POST["A12"] ?? "";
+    $A2 = $_POST["A2"] ?? "";
+
+    if ($name == "" || $class == "") {
+        $message = "Tên và lớp không được để trống!";
+    }
+    elseif (
+        !is_numeric($A11) || !is_numeric($A12) || !is_numeric($A2) ||
+        $A11 < 0 || $A11 > 10 ||
+        $A12 < 0 || $A12 > 10 ||
+        $A2 < 0 || $A2 > 10
+    ) {
+        $message = "Điểm phải là số từ 0 đến 10!";
+    }
+    else {
+        $total = calculateTotal($A11, $A12, $A2);
+        $rank = classifyStudent($total);
+
+        $formStudent = [
+            "name" => $name,
+            "class" => $class,
+            "total" => $total,
+            "rank" => $rank
+        ];
+    }
+}
+?>
+
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <title>Quản lý điểm sinh viên</title>
+
+    <style>
+        body {
+            font-family: Arial;
+            margin: 30px;
+            background: #f4f4f4;
+        }
+
+        h2 {
+            color: #087f5b;
+        }
+        th, td {
+            text-align: center;
+            vertical-align: middle;
+               }
+
+        form {
+            background: white;
+            padding: 20px;
+            width: 400px;
+        }
+
+        input {
+            width: 95%;
+            padding: 8px;
+            margin: 8px 0 15px;
+        }
+
+    </style>
+</head>
+
+<body>
+
+<h2>YÊU CẦU 1: BẢNG ĐIỂM 5 SINH VIÊN</h2>
+
+<table>
+    <tr>
+        <th>STT</th>
+        <th>Họ tên</th>
+        <th>Lớp</th>
+        <th>A11 (30%)</th>
+        <th>A12 (30%)</th>
+        <th>A2 (40%)</th>
+        <th>Tổng kết</th>
+        <th>Xếp loại</th>
+    </tr>
+
+    <?php
+    $stt = 1;
+
+    foreach ($students as $student) {
+
+        $total = calculateTotal(
+            $student["A11"],
+            $student["A12"],
+            $student["A2"]
+        );
+
+        $rank = classifyStudent($total);
+
+        echo "<tr>";
+        echo "<td>" . $stt . "</td>";
+        echo "<td>" . htmlspecialchars($student["name"]) . "</td>";
+        echo "<td>" . htmlspecialchars($student["class"]) . "</td>";
+        echo "<td>" . $student["A11"] . "</td>";
+        echo "<td>" . $student["A12"] . "</td>";
+        echo "<td>" . $student["A2"] . "</td>";
+        echo "<td>" . number_format($total, 2) . "</td>";
+        echo "<td>" . $rank . "</td>";
+        echo "</tr>";
+
+        $stt++;
+    }
+    ?>
+</table>
+
+<h2>YÊU CẦU 2: NHẬP THÔNG TIN SINH VIÊN</h2>
+
+<form method="POST">
+
+    <label>Họ tên:</label>
+    <input type="text" name="name" required>
+
+    <label>Lớp:</label>
+    <input type="text" name="class" required>
+
+    <label>Điểm A11 (30%):</label>
+    <input type="number" name="A11"
+           min="0" max="10" step="0.1" required>
+
+    <label>Điểm A12 (30%):</label>
+    <input type="number" name="A12"
+           min="0" max="10" step="0.1" required>
+
+    <label>Điểm A2 (40%):</label>
+    <input type="number" name="A2"
+           min="0" max="10" step="0.1" required>
+
+    <button type="submit">Tính kết quả</button>
+
+</form>
+
+<?php if ($message != ""): ?>
+    <p class="message">
+        <?php echo htmlspecialchars($message); ?>
+    </p>
+<?php endif; ?>
+
+<?php if ($formStudent != null): ?>
+
+    <div class="result">
+        <h3>KẾT QUẢ SINH VIÊN VỪA NHẬP</h3>
+
+        <p>
+            Họ tên:
+            <?php echo htmlspecialchars($formStudent["name"]); ?>
+        </p>
+
+        <p>
+            Lớp:
+            <?php echo htmlspecialchars($formStudent["class"]); ?>
+        </p>
+
+        <p>
+            Điểm tổng kết:
+            <?php echo number_format($formStudent["total"], 2); ?>
+        </p>
+
+        <p>
+            Xếp loại:
+            <strong><?php echo $formStudent["rank"]; ?></strong>
+        </p>
+    </div>
+
+<?php endif; ?>
+
+</body>
+</html>
